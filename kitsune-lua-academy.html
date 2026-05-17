@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitsune Lua Academy — Roblox Developer Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #04050d;
+  --bg-card: rgba(10,10,30,0.85);
+  --purple: #a855f7;
+  --purple-dim: #7c3aed;
+  --purple-glow: rgba(168,85,247,0.35);
+  --blue: #38bdf8;
+  --blue-glow: rgba(56,189,248,0.3);
+  --cyan: #22d3ee;
+  --pink: #f472b6;
+  --green: #4ade80;
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --border: rgba(168,85,247,0.25);
+  --glass: rgba(15,15,40,0.7);
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-code: 'JetBrains Mono', monospace;
+}
+[data-theme="light"] {
+  --bg-dark: #f0f0ff;
+  --bg-card: rgba(240,240,255,0.9);
+  --text: #1e1b4b;
+  --text-dim: #4c1d95;
+  --border: rgba(168,85,247,0.4);
+  --glass: rgba(230,230,250,0.85);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+html{scroll-padding-top:80px}
+body{background:var(--bg-dark);color:var(--text);font-family:var(--font-body);overflow-x:hidden;min-height:100vh;cursor:none}
+
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:12px;height:12px;background:var(--purple);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s;mix-blend-mode:screen}
+#cursor-trail{position:fixed;width:30px;height:30px;border:1px solid var(--purple);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:left .08s,top .08s,transform .2s;opacity:.5}
+
+/* LOADING SCREEN */
+#loader{position:fixed;inset:0;background:#04050d;z-index:99997;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .8s}
+#loader.hide{opacity:0;pointer-events:none}
+.loader-kitsune{font-family:var(--font-display);font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:pulsate 1.2s ease-in-out infinite}
+.loader-bar-wrap{width:300px;height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.loader-bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue),var(--cyan));border-radius:4px;width:0;animation:load 2.5s ease-in-out forwards}
+.loader-text{font-family:var(--font-body);color:var(--text-dim);font-size:.9rem;letter-spacing:3px}
+@keyframes load{0%{width:0}100%{width:100%}}
+@keyframes pulsate{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* CANVAS BACKGROUND */
+#particles-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#04050d}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--purple),var(--blue));border-radius:5px}
+
+/* NAVBAR */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 2rem;height:70px;display:flex;align-items:center;justify-content:space-between;background:rgba(4,5,13,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:all .3s}
+nav.scrolled{box-shadow:0 0 30px rgba(168,85,247,.15)}
+.nav-brand{font-family:var(--font-display);font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.nav-brand span{font-size:1.4rem}
+.nav-links{display:flex;align-items:center;gap:8px;list-style:none}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-family:var(--font-body);font-size:.9rem;font-weight:500;padding:6px 14px;border-radius:8px;transition:all .2s;letter-spacing:.5px;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:2px;transition:width .3s}
+.nav-links a:hover{color:var(--text);background:rgba(168,85,247,.1)}
+.nav-links a:hover::after{width:80%}
+.nav-right{display:flex;align-items:center;gap:10px}
+.btn-nav{background:linear-gradient(135deg,var(--purple-dim),var(--blue));color:#fff;border:none;padding:8px 18px;border-radius:8px;font-family:var(--font-body);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .3s;letter-spacing:.5px}
+.btn-nav:hover{box-shadow:0 0 20px var(--purple-glow);transform:translateY(-1px)}
+.theme-toggle,.music-btn{background:rgba(168,85,247,.15);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s}
+.theme-toggle:hover,.music-btn:hover{background:rgba(168,85,247,.3);box-shadow:0 0 12px var(--purple-glow)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:5px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .3s}
+.mobile-menu{display:none;position:fixed;top:70px;left:0;right:0;background:rgba(4,5,13,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:1.5rem;z-index:999;flex-direction:column;gap:8px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--text-dim);text-decoration:none;padding:12px 16px;border-radius:8px;font-size:1rem;font-family:var(--font-body);font-weight:500;transition:all .2s}
+.mobile-menu a:hover{background:rgba(168,85,247,.15);color:var(--text)}
+
+/* SEARCH BAR */
+.search-wrap{position:relative;width:200px}
+.search-wrap input{width:100%;background:rgba(168,85,247,.1);border:1px solid var(--border);color:var(--text);padding:7px 14px 7px 34px;border-radius:8px;font-family:var(--font-body);font-size:.85rem;outline:none;transition:all .3s}
+.search-wrap input:focus{border-color:var(--purple);box-shadow:0 0 12px rgba(168,85,247,.2);background:rgba(168,85,247,.15)}
+.search-wrap input::placeholder{color:var(--text-dim)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:.85rem;pointer-events:none}
+#search-results{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;backdrop-filter:blur(20px);z-index:100;display:none;max-height:300px;overflow-y:auto}
+#search-results.show{display:block}
+.search-item{padding:10px 14px;cursor:pointer;font-family:var(--font-body);font-size:.9rem;transition:background .2s;border-bottom:1px solid rgba(168,85,247,.1)}
+.search-item:last-child{border-bottom:none}
+.search-item:hover{background:rgba(168,85,247,.15);color:var(--purple)}
+
+/* NOTIFICATION */
+#notif{position:fixed;top:85px;right:24px;z-index:5000;display:flex;flex-direction:column;gap:10px}
+.notif-item{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 0 20px rgba(168,85,247,.2);animation:slideIn .4s ease;min-width:280px;max-width:340px}
+.notif-item.hide{animation:slideOut .3s ease forwards}
+.notif-icon{font-size:1.3rem}
+.notif-text{font-family:var(--font-body);font-size:.9rem;flex:1}
+.notif-close{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:1rem}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+
+/* SECTIONS BASE */
+section{position:relative;z-index:1}
+
+/* HERO */
+#home{min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:80px 2rem 2rem}
+.hero-bg-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(168,85,247,.25),transparent);top:-100px;left:-100px;animation:orbFloat1 8s ease-in-out infinite}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(56,189,248,.2),transparent);bottom:0;right:-50px;animation:orbFloat2 10s ease-in-out infinite}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(244,114,182,.15),transparent);top:50%;left:50%;transform:translate(-50%,-50%);animation:orbFloat1 12s ease-in-out infinite reverse}
+@keyframes orbFloat1{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+@keyframes orbFloat2{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,20px)}}
+.hero-content{text-align:center;max-width:900px;position:relative;z-index:2}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.35);border-radius:50px;padding:6px 18px;font-family:var(--font-body);font-size:.85rem;color:var(--purple);letter-spacing:1px;margin-bottom:24px;animation:fadeInUp .8s ease both}
+.hero-badge span{width:8px;height:8px;background:var(--purple);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hero-title{font-family:var(--font-display);font-size:clamp(2.4rem,6vw,5rem);font-weight:900;line-height:1.1;margin-bottom:8px;animation:fadeInUp .8s .1s ease both}
+.hero-title .line1{display:block;background:linear-gradient(135deg,#fff,var(--text-dim));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-title .line2{display:block;background:linear-gradient(135deg,var(--purple),var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 20px rgba(168,85,247,.5))}
+.hero-typing{font-family:var(--font-code);font-size:1.1rem;color:var(--cyan);margin:16px 0;min-height:28px;animation:fadeInUp .8s .2s ease both}
+.typing-cursor{animation:blink 1s infinite}
+.hero-desc{font-size:1.1rem;color:var(--text-dim);max-width:600px;margin:0 auto 36px;line-height:1.7;animation:fadeInUp .8s .3s ease both}
+.hero-btns{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;animation:fadeInUp .8s .4s ease both}
+.btn-primary{background:linear-gradient(135deg,var(--purple-dim),var(--purple));color:#fff;border:none;padding:14px 32px;border-radius:12px;font-family:var(--font-display);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .3s;letter-spacing:1px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:opacity .3s}
+.btn-primary:hover{box-shadow:0 0 30px var(--purple-glow),0 0 60px rgba(168,85,247,.2);transform:translateY(-2px)}
+.btn-primary:hover::before{opacity:1}
+.btn-secondary{background:transparent;color:var(--blue);border:1px solid var(--blue);padding:14px 32px;border-radius:12px;font-family:var(--font-display);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .3s;letter-spacing:1px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-secondary:hover{background:rgba(56,189,248,.1);box-shadow:0 0 20px var(--blue-glow);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:40px;justify-content:center;margin-top:48px;flex-wrap:wrap;animation:fadeInUp .8s .5s ease both}
+.stat{text-align:center}
+.stat-num{font-family:var(--font-display);font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:.85rem;color:var(--text-dim);letter-spacing:.5px}
+.floating-icons{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fi{position:absolute;font-size:1.5rem;opacity:.15;animation:floatIcon 6s ease-in-out infinite}
+@keyframes floatIcon{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(10deg)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION HEADERS */
+.sec-header{text-align:center;margin-bottom:60px}
+.sec-tag{display:inline-block;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);border-radius:50px;padding:4px 16px;font-size:.8rem;color:var(--purple);letter-spacing:2px;font-family:var(--font-body);margin-bottom:14px;text-transform:uppercase}
+.sec-title{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;background:linear-gradient(135deg,var(--text),var(--text-dim));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.sec-desc{color:var(--text-dim);font-size:1rem;max-width:500px;margin:0 auto;line-height:1.6}
+
+/* TUTORIALS / SIDEBAR LAYOUT */
+#tutorials{padding:80px 0 80px;min-height:100vh}
+.tutorials-wrap{display:flex;gap:0;max-width:1400px;margin:0 auto;padding:0 2rem}
+.sidebar{width:260px;flex-shrink:0;position:sticky;top:85px;height:calc(100vh - 100px);overflow-y:auto;padding-right:20px}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--purple);border-radius:3px}
+.sidebar-inner{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:16px;backdrop-filter:blur(20px)}
+.sidebar-title{font-family:var(--font-display);font-size:.75rem;color:var(--purple);letter-spacing:2px;margin-bottom:12px;padding:0 8px;text-transform:uppercase}
+.sidebar-item{display:block;padding:9px 12px;border-radius:8px;color:var(--text-dim);text-decoration:none;font-size:.9rem;font-family:var(--font-body);transition:all .2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;margin-bottom:2px}
+.sidebar-item:hover,.sidebar-item.active{background:rgba(168,85,247,.15);color:var(--purple);padding-left:16px}
+.sidebar-item.active{border-left:2px solid var(--purple)}
+.tutorial-content{flex:1;min-width:0}
+.tutorial-pane{display:none;animation:fadeInUp .5s ease}
+.tutorial-pane.active{display:block}
+
+/* TUTORIAL CARD */
+.tutorial-card{background:var(--glass);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(20px);margin-bottom:28px;overflow:hidden;transition:box-shadow .3s}
+.tutorial-card:hover{box-shadow:0 0 30px rgba(168,85,247,.15)}
+.tc-header{padding:22px 24px 0;display:flex;align-items:center;gap:12px}
+.tc-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--purple-dim),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.tc-meta h2{font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.tc-meta span{font-size:.8rem;color:var(--purple);background:rgba(168,85,247,.15);padding:2px 10px;border-radius:50px;font-family:var(--font-body)}
+.tc-body{padding:16px 24px 24px}
+.tc-body p{color:var(--text-dim);font-size:1rem;line-height:1.7;margin-bottom:16px}
+.tc-body h3{font-family:var(--font-display);font-size:.95rem;color:var(--cyan);margin:20px 0 10px;letter-spacing:.5px}
+.code-block{position:relative;background:rgba(0,0,0,.6);border:1px solid rgba(168,85,247,.2);border-radius:12px;overflow:hidden;margin:12px 0}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(168,85,247,.08);border-bottom:1px solid rgba(168,85,247,.15)}
+.code-lang{font-family:var(--font-code);font-size:.75rem;color:var(--purple);letter-spacing:1px}
+.code-dots{display:flex;gap:6px}
+.code-dot{width:10px;height:10px;border-radius:50%}
+.copy-btn{background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.3);color:var(--purple);padding:5px 12px;border-radius:6px;font-family:var(--font-code);font-size:.75rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.copy-btn:hover{background:rgba(168,85,247,.4);box-shadow:0 0 10px rgba(168,85,247,.3)}
+.copy-btn.copied{color:var(--green);border-color:var(--green);background:rgba(74,222,128,.15)}
+.code-body{padding:16px;overflow-x:auto}
+.code-body::-webkit-scrollbar{height:3px}
+.code-body::-webkit-scrollbar-thumb{background:var(--purple)}
+pre{margin:0;font-family:var(--font-code);font-size:.85rem;line-height:1.7;white-space:pre}
+/* SYNTAX HIGHLIGHT */
+.kw{color:#c084fc}
+.fn{color:#60a5fa}
+.str{color:#86efac}
+.num{color:#f9a8d4}
+.cm{color:#64748b;font-style:italic}
+.var{color:#67e8f9}
+.op{color:#a78bfa}
+
+/* SCRIPTS SECTION */
+#scripts{padding:80px 2rem}
+.scripts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px;max-width:1200px;margin:0 auto}
+.script-card{background:var(--glass);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(20px);overflow:hidden;transition:all .3s}
+.script-card:hover{transform:translateY(-4px);box-shadow:0 0 30px rgba(168,85,247,.2);border-color:var(--purple)}
+.sc-banner{height:120px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden}
+.sc-banner::before{content:'';position:absolute;inset:0;opacity:.3}
+.sc-body{padding:18px}
+.sc-body h3{font-family:var(--font-display);font-size:1rem;margin-bottom:6px;color:var(--text)}
+.sc-body p{color:var(--text-dim);font-size:.9rem;line-height:1.6;margin-bottom:14px}
+.sc-tags{display:flex;gap:6px;flex-wrap:wrap}
+.sc-tag{background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.25);border-radius:50px;padding:2px 10px;font-size:.75rem;color:var(--purple);font-family:var(--font-code)}
+
+/* UI LIBRARY */
+#uilib{padding:80px 2rem}
+.uilib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;max-width:1200px;margin:0 auto}
+.lib-card{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:24px;backdrop-filter:blur(20px);transition:all .3s;position:relative;overflow:hidden}
+.lib-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(transparent,rgba(168,85,247,.08),transparent 30%);animation:rotate 4s linear infinite;opacity:0;transition:opacity .3s}
+.lib-card:hover::before{opacity:1}
+.lib-card:hover{border-color:var(--purple);box-shadow:0 0 25px rgba(168,85,247,.15)}
+@keyframes rotate{100%{transform:rotate(360deg)}}
+.lib-icon{font-size:2.5rem;margin-bottom:14px}
+.lib-card h3{font-family:var(--font-display);font-size:1rem;margin-bottom:8px;color:var(--text)}
+.lib-card p{color:var(--text-dim);font-size:.9rem;line-height:1.6}
+.lib-badge{display:inline-block;margin-top:12px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);border-radius:50px;padding:3px 12px;font-size:.75rem;color:var(--blue);font-family:var(--font-code)}
+
+/* QUIZ */
+#quiz{padding:80px 2rem}
+.quiz-wrap{max-width:800px;margin:0 auto}
+.quiz-card{background:var(--glass);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(20px);padding:32px;margin-bottom:24px}
+.quiz-num{font-family:var(--font-display);font-size:.8rem;color:var(--purple);letter-spacing:2px;margin-bottom:8px}
+.quiz-q{font-family:var(--font-body);font-size:1.1rem;color:var(--text);margin-bottom:20px;line-height:1.6;font-weight:500}
+.quiz-code{background:rgba(0,0,0,.6);border:1px solid rgba(168,85,247,.2);border-radius:10px;padding:14px;margin-bottom:20px;font-family:var(--font-code);font-size:.85rem;white-space:pre;overflow-x:auto}
+.quiz-opts{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{background:rgba(168,85,247,.05);border:1px solid rgba(168,85,247,.2);border-radius:10px;padding:12px 16px;cursor:pointer;font-family:var(--font-body);font-size:.95rem;color:var(--text-dim);transition:all .2s;display:flex;align-items:center;gap:10px}
+.quiz-opt:hover{background:rgba(168,85,247,.15);color:var(--text);border-color:var(--purple)}
+.quiz-opt.correct{background:rgba(74,222,128,.15);border-color:var(--green);color:var(--green)}
+.quiz-opt.wrong{background:rgba(244,114,182,.1);border-color:var(--pink);color:var(--pink)}
+.quiz-opt-letter{width:28px;height:28px;background:rgba(168,85,247,.2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:.8rem;flex-shrink:0}
+.quiz-result{text-align:center;padding:20px 0;display:none}
+.quiz-score{font-family:var(--font-display);font-size:3rem;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.quiz-progress{background:rgba(168,85,247,.1);border-radius:50px;height:6px;margin-bottom:24px}
+.quiz-progress-bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:50px;transition:width .5s ease}
+#quiz-nav{display:flex;gap:12px;justify-content:flex-end;margin-top:20px}
+
+/* PLAYGROUND */
+#playground{padding:80px 2rem}
+.pg-wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:768px){.pg-wrap{grid-template-columns:1fr}}
+.pg-panel{background:var(--glass);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(20px);overflow:hidden}
+.pg-header{padding:14px 18px;background:rgba(168,85,247,.08);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pg-title{font-family:var(--font-display);font-size:.8rem;color:var(--purple);letter-spacing:2px}
+.pg-actions{display:flex;gap:8px}
+.pg-btn{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:var(--purple);padding:6px 14px;border-radius:7px;cursor:pointer;font-family:var(--font-code);font-size:.8rem;transition:all .2s}
+.pg-btn:hover{background:rgba(168,85,247,.3);box-shadow:0 0 10px rgba(168,85,247,.3)}
+.pg-btn.run{background:linear-gradient(135deg,var(--purple-dim),var(--purple));color:#fff;border-color:transparent}
+.pg-btn.run:hover{box-shadow:0 0 15px var(--purple-glow)}
+#editor{width:100%;min-height:280px;background:rgba(0,0,0,.7);color:#e2e8f0;border:none;outline:none;font-family:var(--font-code);font-size:.9rem;padding:16px;resize:none;line-height:1.7;tab-size:2}
+#output{padding:16px;min-height:180px;font-family:var(--font-code);font-size:.85rem;color:var(--green);line-height:1.7;white-space:pre-wrap;overflow-y:auto;max-height:300px}
+.pg-note{padding:10px 18px;background:rgba(56,189,248,.05);border-top:1px solid rgba(56,189,248,.1);font-size:.8rem;color:var(--text-dim);font-family:var(--font-body)}
+.pg-templates{display:flex;gap:8px;padding:12px 18px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.pg-tmpl{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);color:var(--blue);padding:4px 12px;border-radius:6px;font-size:.78rem;cursor:pointer;font-family:var(--font-code);transition:all .2s}
+.pg-tmpl:hover{background:rgba(56,189,248,.2)}
+
+/* ABOUT */
+#about{padding:80px 2rem}
+.about-wrap{max-width:700px;margin:0 auto;text-align:center}
+.about-card{background:var(--glass);border:1px solid var(--border);border-radius:24px;backdrop-filter:blur(20px);padding:48px 36px;position:relative;overflow:hidden}
+.about-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--cyan))}
+.about-avatar{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--purple-dim),var(--blue));display:flex;align-items:center;justify-content:center;font-size:3rem;margin:0 auto 20px;box-shadow:0 0 30px var(--purple-glow)}
+.about-name{font-family:var(--font-display);font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.about-role{color:var(--cyan);font-family:var(--font-code);font-size:.9rem;margin-bottom:20px;letter-spacing:1px}
+.about-desc{color:var(--text-dim);font-size:1rem;line-height:1.7;margin-bottom:28px}
+.about-socials{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.social-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-family:var(--font-body);font-size:.9rem;font-weight:600;text-decoration:none;transition:all .3s;cursor:pointer;border:none}
+.yt-btn{background:linear-gradient(135deg,#ff0000,#cc0000);color:#fff}
+.yt-btn:hover{box-shadow:0 0 20px rgba(255,0,0,.4);transform:translateY(-2px)}
+.dc-btn{background:linear-gradient(135deg,#5865f2,#4752c4);color:#fff}
+.dc-btn:hover{box-shadow:0 0 20px rgba(88,101,242,.4);transform:translateY(-2px)}
+
+/* CONTACT */
+#contact{padding:80px 2rem}
+.contact-wrap{max-width:600px;margin:0 auto}
+.contact-card{background:var(--glass);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(20px);padding:36px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-family:var(--font-body);font-size:.9rem;color:var(--purple);margin-bottom:6px;letter-spacing:.5px}
+.form-group input,.form-group textarea{width:100%;background:rgba(168,85,247,.05);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:10px;font-family:var(--font-body);font-size:.95rem;outline:none;transition:all .3s;resize:none}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--purple);box-shadow:0 0 12px rgba(168,85,247,.2);background:rgba(168,85,247,.08)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--text-dim)}
+
+/* FOOTER */
+footer{background:rgba(4,5,13,.95);border-top:1px solid var(--border);padding:48px 2rem 24px;position:relative;z-index:1}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;max-width:1100px;margin:0 auto 40px}
+@media(max-width:768px){.footer-grid{grid-template-columns:1fr}}
+.footer-brand{font-family:var(--font-display);font-size:1.2rem;font-weight:700;background:linear-gradient(135deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.footer-desc{color:var(--text-dim);font-size:.9rem;line-height:1.6;max-width:300px}
+.footer-col h4{font-family:var(--font-display);font-size:.8rem;color:var(--purple);letter-spacing:2px;margin-bottom:14px;text-transform:uppercase}
+.footer-col a{display:block;color:var(--text-dim);text-decoration:none;font-size:.9rem;margin-bottom:8px;transition:color .2s}
+.footer-col a:hover{color:var(--purple)}
+.footer-social{display:flex;gap:10px;margin-top:16px}
+.footer-social a{width:36px;height:36px;background:rgba(168,85,247,.1);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:1rem;transition:all .2s}
+.footer-social a:hover{background:rgba(168,85,247,.3);border-color:var(--purple);box-shadow:0 0 10px var(--purple-glow);transform:translateY(-2px)}
+.footer-bottom{text-align:center;padding-top:24px;border-top:1px solid var(--border);color:var(--text-dim);font-size:.85rem;font-family:var(--font-body)}
+.footer-bottom span{color:var(--purple)}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* GLOW DIVIDER */
+.glow-divider{height:1px;background:linear-gradient(90deg,transparent,var(--purple),var(--blue),transparent);margin:0;opacity:.5}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .tutorials-wrap{flex-direction:column;padding:0 1rem}
+  .sidebar{width:100%;position:relative;top:0;height:auto;padding-right:0;margin-bottom:24px}
+  .search-wrap{display:none}
+}
+@media(max-width:600px){
+  .nav-links{display:none}
+  .search-wrap{display:none}
+  .hamburger{display:flex}
+  .hero-stats{gap:20px}
+  .footer-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- CANVAS PARTICLES -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-kitsune">🦊 KITSUNE</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-text">INITIALIZING LUA ACADEMY...</div>
+</div>
+
+<!-- NOTIFICATION CONTAINER -->
+<div id="notif"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a class="nav-brand" href="#home"><span>🦊</span>KITSUNE LUA ACADEMY</a>
+  <div class="search-wrap" style="position:relative">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Cari tutorial...">
+    <div id="search-results"></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#tutorials">Tutorial</a></li>
+    <li><a href="#scripts">Scripts</a></li>
+    <li><a href="#uilib">UI Library</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#playground">Playground</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="music-btn" id="music-btn" title="Toggle Music">🎵</button>
+    <button class="theme-toggle" id="theme-toggle" title="Toggle Theme">🌙</button>
+    <a href="#tutorials" class="btn-nav">Mulai Belajar</a>
+    <button class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#home" onclick="closeMobile()">🏠 Home</a>
+  <a href="#tutorials" onclick="closeMobile()">📖 Tutorial</a>
+  <a href="#scripts" onclick="closeMobile()">📜 Scripts</a>
+  <a href="#uilib" onclick="closeMobile()">🎨 UI Library</a>
+  <a href="#quiz" onclick="closeMobile()">🧠 Quiz</a>
+  <a href="#playground" onclick="closeMobile()">⚡ Playground</a>
+  <a href="#about" onclick="closeMobile()">👤 About</a>
+  <a href="#contact" onclick="closeMobile()">📧 Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div class="floating-icons">
+    <div class="fi" style="top:15%;left:8%;animation-delay:0s">⚡</div>
+    <div class="fi" style="top:60%;left:5%;animation-delay:1s">🎮</div>
+    <div class="fi" style="top:30%;right:8%;animation-delay:2s">🦊</div>
+    <div class="fi" style="top:70%;right:5%;animation-delay:.5s">💻</div>
+    <div class="fi" style="top:20%;left:40%;animation-delay:1.5s">✨</div>
+    <div class="fi" style="bottom:15%;left:30%;animation-delay:3s">🔮</div>
+    <div class="fi" style="bottom:20%;right:25%;animation-delay:.8s">🚀</div>
+  </div>
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-bg-orb orb3"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span></span>ROBLOX DEVELOPER ACADEMY</div>
+    <h1 class="hero-title">
+      <span class="line1">Kuasai Bahasa</span>
+      <span class="line2">Lua untuk Roblox</span>
+    </h1>
+    <div class="hero-typing" id="typing-text"><span id="typed"></span><span class="typing-cursor">|</span></div>
+    <p class="hero-desc">Platform pembelajaran Lua terlengkap untuk Roblox Developer Indonesia. Dari dasar hingga expert, semua ada di sini.</p>
+    <div class="hero-btns">
+      <a href="#tutorials" class="btn-primary">🚀 Mulai Belajar</a>
+      <a href="https://youtube.com/@KitsuneeIsMe" target="_blank" class="btn-secondary">▶ YouTube Channel</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="counter1">0</div><div class="stat-label">MATERI LENGKAP</div></div>
+      <div class="stat"><div class="stat-num" id="counter2">0</div><div class="stat-label">CODE EXAMPLES</div></div>
+      <div class="stat"><div class="stat-num" id="counter3">0</div><div class="stat-label">QUIZ SOAL</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- TUTORIALS -->
+<section id="tutorials">
+  <div style="padding:0 2rem;max-width:1400px;margin:0 auto">
+    <div class="sec-header reveal">
+      <div class="sec-tag">Materi Belajar</div>
+      <h2 class="sec-title">Tutorial Lua Lengkap</h2>
+      <p class="sec-desc">Pelajari Lua dari nol sampai bisa bikin game Roblox keren</p>
+    </div>
+  </div>
+  <div class="tutorials-wrap">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-inner">
+        <div class="sidebar-title">📚 Materi</div>
+        <button class="sidebar-item active" onclick="showTutorial('lua-intro')">🟣 Apa itu Lua</button>
+        <button class="sidebar-item" onclick="showTutorial('variabel')">📦 Variabel</button>
+        <button class="sidebar-item" onclick="showTutorial('function')">⚙️ Function</button>
+        <button class="sidebar-item" onclick="showTutorial('table')">📋 Table</button>
+        <button class="sidebar-item" onclick="showTutorial('loop')">🔄 Loop</button>
+        <button class="sidebar-item" onclick="showTutorial('ifelse')">🔀 If Else</button>
+        <button class="sidebar-item" onclick="showTutorial('localscript')">📄 Local Script</button>
+        <button class="sidebar-item" onclick="showTutorial('remoteevent')">📡 RemoteEvent</button>
+        <button class="sidebar-item" onclick="showTutorial('tween')">🎞️ TweenService</button>
+        <button class="sidebar-item" onclick="showTutorial('gui')">🖼️ GUI Roblox</button>
+        <button class="sidebar-item" onclick="showTutorial('leaderstats')">🏆 Leaderstats</button>
+        <button class="sidebar-item" onclick="showTutorial('datastore')">💾 DataStore</button>
+        <button class="sidebar-item" onclick="showTutorial('hitbox')">🎯 Hitbox Script</button>
+        <button class="sidebar-item" onclick="showTutorial('esp')">👁️ ESP Script</button>
+        <button class="sidebar-item" onclick="showTutorial('teleport')">🌀 Teleport Script</button>
+        <button class="sidebar-item" onclick="showTutorial('proximity')">🔔 ProximityPrompt</button>
+        <button class="sidebar-item" onclick="showTutorial('animation')">💃 Animation Script</button>
+      </div>
+    </div>
+    <!-- CONTENT -->
+    <div class="tutorial-content">
+
+      <!-- APA ITU LUA -->
+      <div class="tutorial-pane active" id="pane-lua-intro">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🟣</div>
+            <div class="tc-meta"><h2>Apa itu Lua?</h2><span>Pemula</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Lua adalah bahasa pemrograman ringan, cepat, dan powerful yang sering digunakan untuk scripting di berbagai platform. Roblox menggunakan versi modifikasi Lua yang disebut <strong>Luau</strong> — lebih cepat, lebih aman, dan dengan typing system opsional.</p>
+            <h3>Kenapa Belajar Lua?</h3>
+            <p>Dengan Lua di Roblox, kamu bisa membuat game interaktif, sistem combat, GUI keren, dan masih banyak lagi. Lua sangat mudah dipelajari untuk pemula!</p>
+            <h3>Script Pertamamu</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Script pertama di Roblox Studio</span>
+<span class="kw">print</span>(<span class="str">"Halo, Dunia! 🦊"</span>)
+<span class="kw">print</span>(<span class="str">"Welcome to Kitsune Lua Academy"</span>)
+
+<span class="cm">-- Variabel sederhana</span>
+<span class="kw">local</span> <span class="var">nama</span> = <span class="str">"Kitsune"</span>
+<span class="kw">local</span> <span class="var">umur</span> = <span class="num">17</span>
+<span class="kw">print</span>(<span class="str">"Nama: "</span> .. <span class="var">nama</span> .. <span class="str">", Umur: "</span> .. <span class="var">umur</span>)</pre></div>
+            </div>
+            <h3>Dimana Menulis Kode?</h3>
+            <p>Buka Roblox Studio → Explorer → ServerScriptService → Klik kanan → Insert Object → Script. Tulis kode di sana dan tekan F5 untuk test!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- VARIABEL -->
+      <div class="tutorial-pane" id="pane-variabel">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">📦</div>
+            <div class="tc-meta"><h2>Variabel</h2><span>Pemula</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Variabel adalah tempat untuk menyimpan data. Di Lua, gunakan <code style="color:var(--cyan)">local</code> untuk variabel lokal (lebih efisien dan direkomendasikan) atau tanpa local untuk variabel global.</p>
+            <h3>Tipe Data Lua</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- String (teks)</span>
+<span class="kw">local</span> <span class="var">nama</span> = <span class="str">"Kitsune"</span>
+<span class="kw">local</span> <span class="var">pesan</span> = <span class="str">'Halo Roblox!'</span>
+
+<span class="cm">-- Number (angka)</span>
+<span class="kw">local</span> <span class="var">hp</span> = <span class="num">100</span>
+<span class="kw">local</span> <span class="var">speed</span> = <span class="num">16.5</span>
+
+<span class="cm">-- Boolean (true/false)</span>
+<span class="kw">local</span> <span class="var">isAlive</span> = <span class="kw">true</span>
+<span class="kw">local</span> <span class="var">isDead</span> = <span class="kw">false</span>
+
+<span class="cm">-- Nil (kosong/tidak ada nilai)</span>
+<span class="kw">local</span> <span class="var">target</span> = <span class="kw">nil</span>
+
+<span class="cm">-- Concatenation (gabung string)</span>
+<span class="kw">print</span>(<span class="str">"Player: "</span> .. <span class="var">nama</span> .. <span class="str">" | HP: "</span> .. <span class="var">hp</span>)</pre></div>
+            </div>
+            <h3>Multiple Assignment</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="kw">local</span> <span class="var">x</span>, <span class="var">y</span>, <span class="var">z</span> = <span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>
+<span class="kw">print</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="var">z</span>) <span class="cm">-- Output: 10 20 30</span>
+
+<span class="cm">-- Swap variabel</span>
+<span class="var">x</span>, <span class="var">y</span> = <span class="var">y</span>, <span class="var">x</span>
+<span class="kw">print</span>(<span class="var">x</span>, <span class="var">y</span>) <span class="cm">-- Output: 20 10</span></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUNCTION -->
+      <div class="tutorial-pane" id="pane-function">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">⚙️</div>
+            <div class="tc-meta"><h2>Function</h2><span>Pemula</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Function adalah blok kode yang bisa dipanggil berkali-kali. Sangat berguna untuk mengorganisasi kode dan menghindari repetisi.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Function dasar</span>
+<span class="kw">local function</span> <span class="fn">greet</span>(<span class="var">playerName</span>)
+    <span class="kw">print</span>(<span class="str">"Selamat datang, "</span> .. <span class="var">playerName</span> .. <span class="str">"!"</span>)
+<span class="kw">end</span>
+<span class="fn">greet</span>(<span class="str">"Kitsune"</span>)
+
+<span class="cm">-- Function dengan return</span>
+<span class="kw">local function</span> <span class="fn">hitungDmg</span>(<span class="var">base</span>, <span class="var">multiplier</span>)
+    <span class="kw">return</span> <span class="var">base</span> <span class="op">*</span> <span class="var">multiplier</span>
+<span class="kw">end</span>
+<span class="kw">local</span> <span class="var">dmg</span> = <span class="fn">hitungDmg</span>(<span class="num">10</span>, <span class="num">2.5</span>)
+<span class="kw">print</span>(<span class="str">"Damage: "</span> .. <span class="var">dmg</span>) <span class="cm">-- Output: 25</span>
+
+<span class="cm">-- Anonymous function</span>
+<span class="kw">local</span> <span class="var">onDied</span> = <span class="kw">function</span>()
+    <span class="kw">print</span>(<span class="str">"Player meninggal!"</span>)
+<span class="kw">end</span>
+<span class="var">onDied</span>()</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="tutorial-pane" id="pane-table">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">📋</div>
+            <div class="tc-meta"><h2>Table</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Table adalah struktur data paling fleksibel di Lua. Bisa digunakan sebagai array, dictionary, atau object.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Array (list)</span>
+<span class="kw">local</span> <span class="var">weapons</span> = {<span class="str">"Sword"</span>, <span class="str">"Gun"</span>, <span class="str">"Bow"</span>}
+<span class="kw">print</span>(<span class="var">weapons</span>[<span class="num">1</span>]) <span class="cm">-- "Sword" (Lua mulai dari 1!)</span>
+
+<span class="cm">-- Dictionary</span>
+<span class="kw">local</span> <span class="var">player</span> = {
+    <span class="var">Name</span> = <span class="str">"Kitsune"</span>,
+    <span class="var">HP</span> = <span class="num">100</span>,
+    <span class="var">Level</span> = <span class="num">10</span>,
+    <span class="var">IsAlive</span> = <span class="kw">true</span>
+}
+<span class="kw">print</span>(<span class="var">player</span>.<span class="var">Name</span>)  <span class="cm">-- "Kitsune"</span>
+<span class="kw">print</span>(<span class="var">player</span>[<span class="str">"HP"</span>]) <span class="cm">-- 100</span>
+
+<span class="cm">-- Loop through table</span>
+<span class="kw">for</span> <span class="var">i</span>, <span class="var">weapon</span> <span class="kw">in</span> <span class="fn">ipairs</span>(<span class="var">weapons</span>) <span class="kw">do</span>
+    <span class="kw">print</span>(<span class="var">i</span> .. <span class="str">". "</span> .. <span class="var">weapon</span>)
+<span class="kw">end</span>
+
+<span class="cm">-- Table manipulation</span>
+<span class="fn">table.insert</span>(<span class="var">weapons</span>, <span class="str">"Staff"</span>)
+<span class="fn">table.remove</span>(<span class="var">weapons</span>, <span class="num">1</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOOP -->
+      <div class="tutorial-pane" id="pane-loop">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🔄</div>
+            <div class="tc-meta"><h2>Loop</h2><span>Pemula</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Loop digunakan untuk mengulang kode. Lua memiliki beberapa jenis loop yang berguna untuk berbagai situasi.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- For numeric loop</span>
+<span class="kw">for</span> <span class="var">i</span> = <span class="num">1</span>, <span class="num">5</span> <span class="kw">do</span>
+    <span class="kw">print</span>(<span class="str">"Round: "</span> .. <span class="var">i</span>)
+<span class="kw">end</span>
+
+<span class="cm">-- For dengan step</span>
+<span class="kw">for</span> <span class="var">i</span> = <span class="num">10</span>, <span class="num">1</span>, <span class="op">-</span><span class="num">2</span> <span class="kw">do</span>
+    <span class="kw">print</span>(<span class="var">i</span>) <span class="cm">-- 10, 8, 6, 4, 2</span>
+<span class="kw">end</span>
+
+<span class="cm">-- While loop</span>
+<span class="kw">local</span> <span class="var">count</span> = <span class="num">0</span>
+<span class="kw">while</span> <span class="var">count</span> <span class="op">&lt;</span> <span class="num">5</span> <span class="kw">do</span>
+    <span class="var">count</span> = <span class="var">count</span> + <span class="num">1</span>
+    <span class="kw">print</span>(<span class="str">"Count: "</span> .. <span class="var">count</span>)
+<span class="kw">end</span>
+
+<span class="cm">-- Repeat until (do-while)</span>
+<span class="kw">local</span> <span class="var">hp</span> = <span class="num">100</span>
+<span class="kw">repeat</span>
+    <span class="var">hp</span> = <span class="var">hp</span> - <span class="num">10</span>
+    <span class="kw">print</span>(<span class="str">"HP: "</span> .. <span class="var">hp</span>)
+<span class="kw">until</span> <span class="var">hp</span> <span class="op">&lt;=</span> <span class="num">0</span>
+
+<span class="cm">-- Roblox: wait dalam loop</span>
+<span class="kw">for</span> <span class="var">i</span> = <span class="num">1</span>, <span class="num">3</span> <span class="kw">do</span>
+    <span class="fn">task.wait</span>(<span class="num">1</span>)
+    <span class="kw">print</span>(<span class="str">"Tick "</span> .. <span class="var">i</span>)
+<span class="kw">end</span></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IF ELSE -->
+      <div class="tutorial-pane" id="pane-ifelse">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🔀</div>
+            <div class="tc-meta"><h2>If Else</h2><span>Pemula</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Kondisional memungkinkan kode berjalan secara berbeda berdasarkan kondisi tertentu.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="kw">local</span> <span class="var">hp</span> = <span class="num">35</span>
+
+<span class="kw">if</span> <span class="var">hp</span> <span class="op">&gt;=</span> <span class="num">70</span> <span class="kw">then</span>
+    <span class="kw">print</span>(<span class="str">"HP Tinggi — Aman!"</span>)
+<span class="kw">elseif</span> <span class="var">hp</span> <span class="op">&gt;=</span> <span class="num">30</span> <span class="kw">then</span>
+    <span class="kw">print</span>(<span class="str">"HP Menengah — Hati-hati!"</span>)
+<span class="kw">elseif</span> <span class="var">hp</span> <span class="op">&gt;</span> <span class="num">0</span> <span class="kw">then</span>
+    <span class="kw">print</span>(<span class="str">"HP Kritis — Segera Heal!"</span>)
+<span class="kw">else</span>
+    <span class="kw">print</span>(<span class="str">"Player mati!"</span>)
+<span class="kw">end</span>
+
+<span class="cm">-- Operator logika</span>
+<span class="kw">local</span> <span class="var">hasWeapon</span> = <span class="kw">true</span>
+<span class="kw">local</span> <span class="var">hasAmmo</span> = <span class="kw">false</span>
+
+<span class="kw">if</span> <span class="var">hasWeapon</span> <span class="kw">and</span> <span class="var">hasAmmo</span> <span class="kw">then</span>
+    <span class="kw">print</span>(<span class="str">"Bisa menembak!"</span>)
+<span class="kw">elseif</span> <span class="var">hasWeapon</span> <span class="kw">or</span> <span class="var">hasAmmo</span> <span class="kw">then</span>
+    <span class="kw">print</span>(<span class="str">"Punya salah satu"</span>)
+<span class="kw">end</span></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOCAL SCRIPT -->
+      <div class="tutorial-pane" id="pane-localscript">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">📄</div>
+            <div class="tc-meta"><h2>Local Script</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p><strong>LocalScript</strong> berjalan di client (komputer pemain). Digunakan untuk UI, input, kamera, dan hal yang hanya perlu diketahui player tersebut. Taruh di StarterPlayerScripts atau StarterGui.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LOCALSCRIPT</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- LocalScript di StarterPlayerScripts</span>
+<span class="kw">local</span> <span class="var">Players</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"Players"</span>)
+<span class="kw">local</span> <span class="var">LocalPlayer</span> = <span class="var">Players</span>.<span class="var">LocalPlayer</span>
+<span class="kw">local</span> <span class="var">UserInputService</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"UserInputService"</span>)
+
+<span class="cm">-- Deteksi keypress</span>
+<span class="var">UserInputService</span>.<span class="var">InputBegan</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">input</span>, <span class="var">gameProcessed</span>)
+    <span class="kw">if</span> <span class="var">gameProcessed</span> <span class="kw">then return end</span>
+    <span class="kw">if</span> <span class="var">input</span>.<span class="var">KeyCode</span> == <span class="fn">Enum.KeyCode.E</span> <span class="kw">then</span>
+        <span class="kw">print</span>(<span class="str">"[Client] Tombol E ditekan!"</span>)
+    <span class="kw">end</span>
+<span class="kw">end</span>)
+
+<span class="cm">-- Akses karakter player</span>
+<span class="kw">local</span> <span class="var">character</span> = <span class="var">LocalPlayer</span>.<span class="var">Character</span> <span class="kw">or</span>
+    <span class="var">LocalPlayer</span>.<span class="var">CharacterAdded</span>:<span class="fn">Wait</span>()
+<span class="kw">print</span>(<span class="str">"Karakter: "</span> .. <span class="var">character</span>.<span class="var">Name</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REMOTE EVENT -->
+      <div class="tutorial-pane" id="pane-remoteevent">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">📡</div>
+            <div class="tc-meta"><h2>RemoteEvent</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>RemoteEvent digunakan untuk komunikasi antara <strong>Client → Server</strong> atau <strong>Server → Client</strong>. Sangat penting untuk keamanan game!</p>
+            <h3>Server Script</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">SCRIPT (SERVER)</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Di ServerScriptService</span>
+<span class="kw">local</span> <span class="var">ReplicatedStorage</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"ReplicatedStorage"</span>)
+
+<span class="cm">-- Buat RemoteEvent</span>
+<span class="kw">local</span> <span class="var">DamageEvent</span> = <span class="fn">Instance.new</span>(<span class="str">"RemoteEvent"</span>)
+<span class="var">DamageEvent</span>.<span class="var">Name</span> = <span class="str">"DamageEvent"</span>
+<span class="var">DamageEvent</span>.<span class="var">Parent</span> = <span class="var">ReplicatedStorage</span>
+
+<span class="cm">-- Terima dari client</span>
+<span class="var">DamageEvent</span>.<span class="var">OnServerEvent</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">player</span>, <span class="var">target</span>, <span class="var">dmg</span>)
+    <span class="kw">print</span>(<span class="var">player</span>.<span class="var">Name</span> .. <span class="str">" attack "</span> .. <span class="var">target</span> .. <span class="str">" for "</span> .. <span class="var">dmg</span>)
+    <span class="cm">-- Validasi di server sebelum apply damage!</span>
+<span class="kw">end</span>)</pre></div>
+            </div>
+            <h3>Local Script (Client)</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LOCALSCRIPT (CLIENT)</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="kw">local</span> <span class="var">ReplicatedStorage</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"ReplicatedStorage"</span>)
+<span class="kw">local</span> <span class="var">DamageEvent</span> = <span class="var">ReplicatedStorage</span>:<span class="fn">WaitForChild</span>(<span class="str">"DamageEvent"</span>)
+
+<span class="cm">-- Kirim ke server</span>
+<span class="var">DamageEvent</span>:<span class="fn">FireServer</span>(<span class="str">"Enemy1"</span>, <span class="num">25</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWEEN SERVICE -->
+      <div class="tutorial-pane" id="pane-tween">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🎞️</div>
+            <div class="tc-meta"><h2>TweenService</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>TweenService digunakan untuk membuat animasi halus pada properties objek seperti posisi, rotasi, warna, transparansi, dan lainnya.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LUA</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="kw">local</span> <span class="var">TweenService</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"TweenService"</span>)
+<span class="kw">local</span> <span class="var">part</span> = <span class="var">workspace</span>.<span class="var">Part</span>
+
+<span class="cm">-- TweenInfo: (time, style, direction, repeat, reverse, delay)</span>
+<span class="kw">local</span> <span class="var">tweenInfo</span> = <span class="fn">TweenInfo.new</span>(
+    <span class="num">2</span>,                          <span class="cm">-- Durasi 2 detik</span>
+    <span class="fn">Enum.EasingStyle.Bounce</span>,    <span class="cm">-- Gaya animasi</span>
+    <span class="fn">Enum.EasingDirection.Out</span>,   <span class="cm">-- Arah</span>
+    <span class="num">0</span>,                          <span class="cm">-- Jumlah repeat</span>
+    <span class="kw">false</span>,                      <span class="cm">-- Reverse?</span>
+    <span class="num">0</span>                           <span class="cm">-- Delay</span>
+)
+
+<span class="cm">-- Goals: property yang ingin diubah</span>
+<span class="kw">local</span> <span class="var">goals</span> = {
+    <span class="var">Position</span> = <span class="fn">Vector3.new</span>(<span class="num">0</span>, <span class="num">10</span>, <span class="num">0</span>),
+    <span class="var">Color</span> = <span class="fn">Color3.fromRGB</span>(<span class="num">168</span>, <span class="num">85</span>, <span class="num">247</span>)
+}
+
+<span class="kw">local</span> <span class="var">tween</span> = <span class="var">TweenService</span>:<span class="fn">Create</span>(<span class="var">part</span>, <span class="var">tweenInfo</span>, <span class="var">goals</span>)
+<span class="var">tween</span>:<span class="fn">Play</span>()
+<span class="var">tween</span>.<span class="var">Completed</span>:<span class="fn">Connect</span>(<span class="kw">function</span>()
+    <span class="kw">print</span>(<span class="str">"Animasi selesai!"</span>)
+<span class="kw">end</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUI -->
+      <div class="tutorial-pane" id="pane-gui">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🖼️</div>
+            <div class="tc-meta"><h2>GUI Roblox</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>GUI (Graphical User Interface) di Roblox dibuat menggunakan ScreenGui, Frame, TextLabel, TextButton, dan berbagai elemen lainnya.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LOCALSCRIPT</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Buat GUI lewat code</span>
+<span class="kw">local</span> <span class="var">Players</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"Players"</span>)
+<span class="kw">local</span> <span class="var">player</span> = <span class="var">Players</span>.<span class="var">LocalPlayer</span>
+<span class="kw">local</span> <span class="var">playerGui</span> = <span class="var">player</span>.<span class="var">PlayerGui</span>
+
+<span class="cm">-- Buat ScreenGui</span>
+<span class="kw">local</span> <span class="var">screenGui</span> = <span class="fn">Instance.new</span>(<span class="str">"ScreenGui"</span>)
+<span class="var">screenGui</span>.<span class="var">Parent</span> = <span class="var">playerGui</span>
+
+<span class="cm">-- Buat Frame</span>
+<span class="kw">local</span> <span class="var">frame</span> = <span class="fn">Instance.new</span>(<span class="str">"Frame"</span>)
+<span class="var">frame</span>.<span class="var">Size</span> = <span class="fn">UDim2.new</span>(<span class="num">0.3</span>, <span class="num">0</span>, <span class="num">0.15</span>, <span class="num">0</span>)
+<span class="var">frame</span>.<span class="var">Position</span> = <span class="fn">UDim2.new</span>(<span class="num">0.35</span>, <span class="num">0</span>, <span class="num">0.1</span>, <span class="num">0</span>)
+<span class="var">frame</span>.<span class="var">BackgroundColor3</span> = <span class="fn">Color3.fromRGB</span>(<span class="num">30</span>, <span class="num">10</span>, <span class="num">60</span>)
+<span class="var">frame</span>.<span class="var">Parent</span> = <span class="var">screenGui</span>
+
+<span class="cm">-- Buat TextLabel</span>
+<span class="kw">local</span> <span class="var">label</span> = <span class="fn">Instance.new</span>(<span class="str">"TextLabel"</span>)
+<span class="var">label</span>.<span class="var">Text</span> = <span class="str">"🦊 Kitsune Academy"</span>
+<span class="var">label</span>.<span class="var">TextColor3</span> = <span class="fn">Color3.fromRGB</span>(<span class="num">168</span>, <span class="num">85</span>, <span class="num">247</span>)
+<span class="var">label</span>.<span class="var">Size</span> = <span class="fn">UDim2.new</span>(<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>)
+<span class="var">label</span>.<span class="var">BackgroundTransparency</span> = <span class="num">1</span>
+<span class="var">label</span>.<span class="var">Parent</span> = <span class="var">frame</span></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEADERSTATS -->
+      <div class="tutorial-pane" id="pane-leaderstats">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🏆</div>
+            <div class="tc-meta"><h2>Leaderstats</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Leaderstats adalah folder khusus di dalam Player yang menampilkan nilai di leaderboard Roblox secara otomatis.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">SCRIPT (SERVER)</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="kw">local</span> <span class="var">Players</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"Players"</span>)
+
+<span class="var">Players</span>.<span class="var">PlayerAdded</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">player</span>)
+    <span class="cm">-- Buat folder leaderstats</span>
+    <span class="kw">local</span> <span class="var">leaderstats</span> = <span class="fn">Instance.new</span>(<span class="str">"Folder"</span>)
+    <span class="var">leaderstats</span>.<span class="var">Name</span> = <span class="str">"leaderstats"</span> <span class="cm">-- HARUS "leaderstats"!</span>
+    <span class="var">leaderstats</span>.<span class="var">Parent</span> = <span class="var">player</span>
+
+    <span class="cm">-- Buat nilai Coins</span>
+    <span class="kw">local</span> <span class="var">coins</span> = <span class="fn">Instance.new</span>(<span class="str">"IntValue"</span>)
+    <span class="var">coins</span>.<span class="var">Name</span> = <span class="str">"Coins"</span>
+    <span class="var">coins</span>.<span class="var">Value</span> = <span class="num">0</span>
+    <span class="var">coins</span>.<span class="var">Parent</span> = <span class="var">leaderstats</span>
+
+    <span class="cm">-- Buat nilai Level</span>
+    <span class="kw">local</span> <span class="var">level</span> = <span class="fn">Instance.new</span>(<span class="str">"IntValue"</span>)
+    <span class="var">level</span>.<span class="var">Name</span> = <span class="str">"Level"</span>
+    <span class="var">level</span>.<span class="var">Value</span> = <span class="num">1</span>
+    <span class="var">level</span>.<span class="var">Parent</span> = <span class="var">leaderstats</span>
+
+    <span class="cm">-- Tambah coins setiap 5 detik (contoh)</span>
+    <span class="fn">task.spawn</span>(<span class="kw">function</span>()
+        <span class="kw">while</span> <span class="var">player</span>.<span class="var">Parent</span> <span class="kw">do</span>
+            <span class="fn">task.wait</span>(<span class="num">5</span>)
+            <span class="var">coins</span>.<span class="var">Value</span> += <span class="num">10</span>
+        <span class="kw">end</span>
+    <span class="kw">end</span>)
+<span class="kw">end</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATASTORE -->
+      <div class="tutorial-pane" id="pane-datastore">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">💾</div>
+            <div class="tc-meta"><h2>DataStore</h2><span>Lanjutan</span></div>
+          </div>
+          <div class="tc-body">
+            <p>DataStore menyimpan data pemain secara permanen di server Roblox. Data akan tersimpan meski pemain keluar game.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">SCRIPT (SERVER)</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="kw">local</span> <span class="var">DataStoreService</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"DataStoreService"</span>)
+<span class="kw">local</span> <span class="var">Players</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"Players"</span>)
+<span class="kw">local</span> <span class="var">playerData</span> = <span class="var">DataStoreService</span>:<span class="fn">GetDataStore</span>(<span class="str">"PlayerData_V1"</span>)
+
+<span class="var">Players</span>.<span class="var">PlayerAdded</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">player</span>)
+    <span class="kw">local</span> <span class="var">key</span> = <span class="str">"player_"</span> .. <span class="var">player</span>.<span class="var">UserId</span>
+    <span class="kw">local</span> <span class="var">success</span>, <span class="var">data</span> = <span class="fn">pcall</span>(<span class="kw">function</span>()
+        <span class="kw">return</span> <span class="var">playerData</span>:<span class="fn">GetAsync</span>(<span class="var">key</span>)
+    <span class="kw">end</span>)
+
+    <span class="kw">if</span> <span class="var">success</span> <span class="kw">and</span> <span class="var">data</span> <span class="kw">then</span>
+        <span class="kw">print</span>(<span class="str">"Data loaded! Coins: "</span> .. <span class="var">data</span>.<span class="var">Coins</span>)
+    <span class="kw">else</span>
+        <span class="kw">print</span>(<span class="str">"Data baru dibuat!"</span>)
+    <span class="kw">end</span>
+<span class="kw">end</span>)
+
+<span class="var">Players</span>.<span class="var">PlayerRemoving</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">player</span>)
+    <span class="kw">local</span> <span class="var">key</span> = <span class="str">"player_"</span> .. <span class="var">player</span>.<span class="var">UserId</span>
+    <span class="kw">local</span> <span class="var">dataToSave</span> = {Coins = <span class="num">500</span>, Level = <span class="num">5</span>}
+    <span class="kw">local</span> <span class="var">success</span>, <span class="var">err</span> = <span class="fn">pcall</span>(<span class="kw">function</span>()
+        <span class="var">playerData</span>:<span class="fn">SetAsync</span>(<span class="var">key</span>, <span class="var">dataToSave</span>)
+    <span class="kw">end</span>)
+    <span class="kw">if not</span> <span class="var">success</span> <span class="kw">then</span>
+        <span class="fn">warn</span>(<span class="str">"Gagal save: "</span> .. <span class="var">err</span>)
+    <span class="kw">end</span>
+<span class="kw">end</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HITBOX -->
+      <div class="tutorial-pane" id="pane-hitbox">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🎯</div>
+            <div class="tc-meta"><h2>Hitbox Script</h2><span>Lanjutan</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Hitbox adalah area yang digunakan untuk mendeteksi tumbukan atau serangan. Selalu lakukan validasi di Server!</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">SCRIPT (SERVER)</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Server-side hitbox dengan OverlapParams</span>
+<span class="kw">local</span> <span class="kw">function</span> <span class="fn">createHitbox</span>(<span class="var">position</span>, <span class="var">size</span>, <span class="var">attacker</span>)
+    <span class="kw">local</span> <span class="var">overlapParams</span> = <span class="fn">OverlapParams.new</span>()
+    <span class="var">overlapParams</span>.<span class="var">FilterType</span> = <span class="fn">Enum.RaycastFilterType.Exclude</span>
+    <span class="var">overlapParams</span>.<span class="var">FilterDescendantsInstances</span> = {<span class="var">attacker</span>.<span class="var">Character</span>}
+
+    <span class="kw">local</span> <span class="var">parts</span> = <span class="var">workspace</span>:<span class="fn">GetPartBoundsInBox</span>(
+        <span class="fn">CFrame.new</span>(<span class="var">position</span>),
+        <span class="var">size</span>,
+        <span class="var">overlapParams</span>
+    )
+
+    <span class="kw">local</span> <span class="var">hit</span> = {}
+    <span class="kw">for</span> <span class="var">_</span>, <span class="var">part</span> <span class="kw">in</span> <span class="fn">ipairs</span>(<span class="var">parts</span>) <span class="kw">do</span>
+        <span class="kw">local</span> <span class="var">humanoid</span> = <span class="var">part</span>.<span class="var">Parent</span>:<span class="fn">FindFirstChild</span>(<span class="str">"Humanoid"</span>)
+        <span class="kw">if</span> <span class="var">humanoid</span> <span class="kw">and not</span> <span class="var">hit</span>[<span class="var">part</span>.<span class="var">Parent</span>] <span class="kw">then</span>
+            <span class="var">hit</span>[<span class="var">part</span>.<span class="var">Parent</span>] = <span class="kw">true</span>
+            <span class="var">humanoid</span>:<span class="fn">TakeDamage</span>(<span class="num">20</span>)
+        <span class="kw">end</span>
+    <span class="kw">end</span>
+<span class="kw">end</span></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESP SCRIPT -->
+      <div class="tutorial-pane" id="pane-esp">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">👁️</div>
+            <div class="tc-meta"><h2>ESP Script</h2><span>Lanjutan</span></div>
+          </div>
+          <div class="tc-body">
+            <p>ESP (Extra Sensory Perception) menampilkan informasi visual tentang pemain lain di layar. Berguna untuk game multiplayer seperti survival atau battle royale.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LOCALSCRIPT</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Simple ESP dengan BillboardGui</span>
+<span class="kw">local</span> <span class="var">Players</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"Players"</span>)
+<span class="kw">local</span> <span class="var">localPlayer</span> = <span class="var">Players</span>.<span class="var">LocalPlayer</span>
+
+<span class="kw">local function</span> <span class="fn">addESP</span>(<span class="var">player</span>)
+    <span class="kw">if</span> <span class="var">player</span> == <span class="var">localPlayer</span> <span class="kw">then return end</span>
+
+    <span class="var">player</span>.<span class="var">CharacterAdded</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">char</span>)
+        <span class="fn">task.wait</span>(<span class="num">0.5</span>)
+        <span class="kw">local</span> <span class="var">hrp</span> = <span class="var">char</span>:<span class="fn">WaitForChild</span>(<span class="str">"HumanoidRootPart"</span>)
+
+        <span class="kw">local</span> <span class="var">bb</span> = <span class="fn">Instance.new</span>(<span class="str">"BillboardGui"</span>)
+        <span class="var">bb</span>.<span class="var">Size</span> = <span class="fn">UDim2.new</span>(<span class="num">0</span>, <span class="num">140</span>, <span class="num">0</span>, <span class="num">40</span>)
+        <span class="var">bb</span>.<span class="var">StudsOffset</span> = <span class="fn">Vector3.new</span>(<span class="num">0</span>, <span class="num">3</span>, <span class="num">0</span>)
+        <span class="var">bb</span>.<span class="var">AlwaysOnTop</span> = <span class="kw">true</span>
+        <span class="var">bb</span>.<span class="var">Parent</span> = <span class="var">hrp</span>
+
+        <span class="kw">local</span> <span class="var">label</span> = <span class="fn">Instance.new</span>(<span class="str">"TextLabel"</span>)
+        <span class="var">label</span>.<span class="var">BackgroundTransparency</span> = <span class="num">1</span>
+        <span class="var">label</span>.<span class="var">Size</span> = <span class="fn">UDim2.new</span>(<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>)
+        <span class="var">label</span>.<span class="var">TextColor3</span> = <span class="fn">Color3.fromRGB</span>(<span class="num">168</span>, <span class="num">85</span>, <span class="num">247</span>)
+        <span class="var">label</span>.<span class="var">TextStrokeTransparency</span> = <span class="num">0</span>
+        <span class="var">label</span>.<span class="var">Text</span> = <span class="str">"👤 "</span> .. <span class="var">player</span>.<span class="var">Name</span>
+        <span class="var">label</span>.<span class="var">Parent</span> = <span class="var">bb</span>
+    <span class="kw">end</span>)
+<span class="kw">end</span>
+
+<span class="kw">for</span> <span class="var">_</span>, <span class="var">p</span> <span class="kw">in</span> <span class="fn">ipairs</span>(<span class="var">Players</span>:<span class="fn">GetPlayers</span>()) <span class="kw">do</span> <span class="fn">addESP</span>(<span class="var">p</span>) <span class="kw">end</span>
+<span class="var">Players</span>.<span class="var">PlayerAdded</span>:<span class="fn">Connect</span>(<span class="fn">addESP</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TELEPORT -->
+      <div class="tutorial-pane" id="pane-teleport">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🌀</div>
+            <div class="tc-meta"><h2>Teleport Script</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Teleport memindahkan pemain ke posisi atau game lain secara instan. Ada teleport dalam game dan antar game.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">SCRIPT</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Teleport dalam game (ke posisi)</span>
+<span class="kw">local function</span> <span class="fn">teleportPlayer</span>(<span class="var">player</span>, <span class="var">targetPosition</span>)
+    <span class="kw">local</span> <span class="var">char</span> = <span class="var">player</span>.<span class="var">Character</span>
+    <span class="kw">if not</span> <span class="var">char</span> <span class="kw">then return end</span>
+    <span class="kw">local</span> <span class="var">hrp</span> = <span class="var">char</span>:<span class="fn">FindFirstChild</span>(<span class="str">"HumanoidRootPart"</span>)
+    <span class="kw">if</span> <span class="var">hrp</span> <span class="kw">then</span>
+        <span class="var">hrp</span>.<span class="var">CFrame</span> = <span class="fn">CFrame.new</span>(<span class="var">targetPosition</span>)
+    <span class="kw">end</span>
+<span class="kw">end</span>
+
+<span class="cm">-- Teleport antar Place</span>
+<span class="kw">local</span> <span class="var">TeleportService</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"TeleportService"</span>)
+
+<span class="kw">local function</span> <span class="fn">teleportToGame</span>(<span class="var">player</span>, <span class="var">placeId</span>)
+    <span class="kw">local</span> <span class="var">success</span>, <span class="var">err</span> = <span class="fn">pcall</span>(<span class="kw">function</span>()
+        <span class="var">TeleportService</span>:<span class="fn">TeleportAsync</span>(<span class="var">placeId</span>, {<span class="var">player</span>})
+    <span class="kw">end</span>)
+    <span class="kw">if not</span> <span class="var">success</span> <span class="kw">then</span>
+        <span class="fn">warn</span>(<span class="str">"Teleport gagal: "</span> .. <span class="var">err</span>)
+        <span class="fn">task.wait</span>(<span class="num">2</span>)
+        <span class="fn">teleportToGame</span>(<span class="var">player</span>, <span class="var">placeId</span>) <span class="cm">-- Retry</span>
+    <span class="kw">end</span>
+<span class="kw">end</span></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROXIMITY PROMPT -->
+      <div class="tutorial-pane" id="pane-proximity">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">🔔</div>
+            <div class="tc-meta"><h2>ProximityPrompt</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>ProximityPrompt menampilkan prompt interaksi ketika pemain mendekati objek tertentu. Sangat berguna untuk pintu, NPC, atau item pickup.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">SCRIPT</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="cm">-- Tambah ProximityPrompt ke object</span>
+<span class="kw">local</span> <span class="var">door</span> = <span class="var">workspace</span>:<span class="fn">FindFirstChild</span>(<span class="str">"Door"</span>)
+
+<span class="kw">local</span> <span class="var">prompt</span> = <span class="fn">Instance.new</span>(<span class="str">"ProximityPrompt"</span>)
+<span class="var">prompt</span>.<span class="var">ActionText</span> = <span class="str">"Buka Pintu"</span>
+<span class="var">prompt</span>.<span class="var">ObjectText</span> = <span class="str">"Pintu Gerbang"</span>
+<span class="var">prompt</span>.<span class="var">KeyboardKeyCode</span> = <span class="fn">Enum.KeyCode.E</span>
+<span class="var">prompt</span>.<span class="var">MaxActivationDistance</span> = <span class="num">8</span>
+<span class="var">prompt</span>.<span class="var">HoldDuration</span> = <span class="num">0</span> <span class="cm">-- 0 = tap, >0 = hold</span>
+<span class="var">prompt</span>.<span class="var">Parent</span> = <span class="var">door</span>
+
+<span class="cm">-- Event ketika diaktifkan</span>
+<span class="var">prompt</span>.<span class="var">Triggered</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">player</span>)
+    <span class="kw">print</span>(<span class="var">player</span>.<span class="var">Name</span> .. <span class="str">" membuka pintu!"</span>)
+    <span class="cm">-- Animasi buka pintu dengan TweenService</span>
+    <span class="kw">local</span> <span class="var">TweenService</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"TweenService"</span>)
+    <span class="kw">local</span> <span class="var">info</span> = <span class="fn">TweenInfo.new</span>(<span class="num">0.5</span>)
+    <span class="var">TweenService</span>:<span class="fn">Create</span>(<span class="var">door</span>, <span class="var">info</span>, {
+        <span class="var">CFrame</span> = <span class="var">door</span>.<span class="var">CFrame</span> <span class="op">*</span> <span class="fn">CFrame.Angles</span>(<span class="num">0</span>, <span class="fn">math.rad</span>(<span class="num">90</span>), <span class="num">0</span>)
+    }):<span class="fn">Play</span>()
+<span class="kw">end</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIMATION -->
+      <div class="tutorial-pane" id="pane-animation">
+        <div class="tutorial-card reveal">
+          <div class="tc-header">
+            <div class="tc-icon">💃</div>
+            <div class="tc-meta"><h2>Animation Script</h2><span>Menengah</span></div>
+          </div>
+          <div class="tc-body">
+            <p>Script animasi memungkinkan kamu memutar animasi custom pada karakter atau objek di Roblox.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div style="display:flex;align-items:center;gap:10px"><div class="code-dots"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#febc2e"></div><div class="code-dot" style="background:#28c840"></div></div><span class="code-lang">LOCALSCRIPT</span></div>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <div class="code-body"><pre><span class="kw">local</span> <span class="var">player</span> = <span class="fn">game</span>.<span class="var">Players</span>.<span class="var">LocalPlayer</span>
+<span class="kw">local</span> <span class="var">char</span> = <span class="var">player</span>.<span class="var">Character</span> <span class="kw">or</span>
+    <span class="var">player</span>.<span class="var">CharacterAdded</span>:<span class="fn">Wait</span>()
+<span class="kw">local</span> <span class="var">humanoid</span> = <span class="var">char</span>:<span class="fn">WaitForChild</span>(<span class="str">"Humanoid"</span>)
+<span class="kw">local</span> <span class="var">animator</span> = <span class="var">humanoid</span>:<span class="fn">WaitForChild</span>(<span class="str">"Animator"</span>)
+
+<span class="cm">-- Load animasi (ganti ID dengan milikmu)</span>
+<span class="kw">local</span> <span class="var">anim</span> = <span class="fn">Instance.new</span>(<span class="str">"Animation"</span>)
+<span class="var">anim</span>.<span class="var">AnimationId</span> = <span class="str">"rbxassetid://507770239"</span> <span class="cm">-- ID animasi</span>
+
+<span class="kw">local</span> <span class="var">animTrack</span> = <span class="var">animator</span>:<span class="fn">LoadAnimation</span>(<span class="var">anim</span>)
+
+<span class="cm">-- Mainkan animasi saat E ditekan</span>
+<span class="kw">local</span> <span class="var">UIS</span> = <span class="fn">game</span>:<span class="fn">GetService</span>(<span class="str">"UserInputService"</span>)
+<span class="var">UIS</span>.<span class="var">InputBegan</span>:<span class="fn">Connect</span>(<span class="kw">function</span>(<span class="var">input</span>, <span class="var">gp</span>)
+    <span class="kw">if</span> <span class="var">gp</span> <span class="kw">then return end</span>
+    <span class="kw">if</span> <span class="var">input</span>.<span class="var">KeyCode</span> == <span class="fn">Enum.KeyCode.E</span> <span class="kw">then</span>
+        <span class="var">animTrack</span>:<span class="fn">Play</span>()
+        <span class="var">animTrack</span>.<span class="var">Priority</span> = <span class="fn">Enum.AnimationPriority.Action</span>
+    <span class="kw">end</span>
+<span class="kw">end</span>)
+
+<span class="var">animTrack</span>.<span class="var">Ended</span>:<span class="fn">Connect</span>(<span class="kw">function</span>()
+    <span class="kw">print</span>(<span class="str">"Animasi selesai!"</span>)
+<span class="kw">end</span>)</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end tutorial-content -->
+  </div><!-- end tutorials-wrap -->
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- SCRIPTS SECTION -->
+<section id="scripts">
+  <div class="sec-header reveal">
+    <div class="sec-tag">Script Library</div>
+    <h2 class="sec-title">Ready-to-Use Scripts</h2>
+    <p class="sec-desc">Koleksi script siap pakai untuk game Roblox kamu</p>
+  </div>
+  <div class="scripts-grid">
+    <div class="script-card reveal">
+      <div class="sc-banner" style="background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(56,189,248,.2))">⚔️</div>
+      <div class="sc-body">
+        <h3>Combat System</h3>
+        <p>Sistem combat lengkap dengan hitbox, damage, animasi, dan efek visual untuk game action.</p>
+        <div class="sc-tags"><span class="sc-tag">Server</span><span class="sc-tag">TweenService</span><span class="sc-tag">RemoteEvent</span></div>
+      </div>
+    </div>
+    <div class="script-card reveal">
+      <div class="sc-banner" style="background:linear-gradient(135deg,rgba(74,222,128,.2),rgba(56,189,248,.2))">💰</div>
+      <div class="sc-body">
+        <h3>Economy System</h3>
+        <p>Sistem koin, shop, inventory, dan DataStore untuk menyimpan ekonomi pemain secara permanen.</p>
+        <div class="sc-tags"><span class="sc-tag">DataStore</span><span class="sc-tag">GUI</span><span class="sc-tag">Leaderstats</span></div>
+      </div>
+    </div>
+    <div class="script-card reveal">
+      <div class="sc-banner" style="background:linear-gradient(135deg,rgba(244,114,182,.2),rgba(168,85,247,.2))">🏃</div>
+      <div class="sc-body">
+        <h3>Movement System</h3>
+        <p>Script dash, double jump, sprint, climb dengan animasi dan efek partikel yang smooth.</p>
+        <div class="sc-tags"><span class="sc-tag">LocalScript</span><span class="sc-tag">Animation</span><span class="sc-tag">Physics</span></div>
+      </div>
+    </div>
+    <div class="script-card reveal">
+      <div class="sc-banner" style="background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(34,211,238,.2))">🌙</div>
+      <div class="sc-body">
+        <h3>Day/Night Cycle</h3>
+        <p>Siklus siang malam dinamis dengan pencahayaan realistis menggunakan Lighting service.</p>
+        <div class="sc-tags"><span class="sc-tag">Lighting</span><span class="sc-tag">TweenService</span></div>
+      </div>
+    </div>
+    <div class="script-card reveal">
+      <div class="sc-banner" style="background:linear-gradient(135deg,rgba(168,85,247,.25),rgba(244,114,182,.2))">🎵</div>
+      <div class="sc-body">
+        <h3>Music Player</h3>
+        <p>Sistem putar musik in-game dengan playlist, volume control, dan GUI media player.</p>
+        <div class="sc-tags"><span class="sc-tag">Sound</span><span class="sc-tag">GUI</span><span class="sc-tag">LocalScript</span></div>
+      </div>
+    </div>
+    <div class="script-card reveal">
+      <div class="sc-banner" style="background:linear-gradient(135deg,rgba(74,222,128,.2),rgba(168,85,247,.2))">🏆</div>
+      <div class="sc-body">
+        <h3>Leaderboard System</h3>
+        <p>Sistem leaderboard global dengan ordered datastore dan tampilan GUI yang keren.</p>
+        <div class="sc-tags"><span class="sc-tag">DataStore</span><span class="sc-tag">OrderedDataStore</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- UI LIBRARY -->
+<section id="uilib">
+  <div class="sec-header reveal">
+    <div class="sec-tag">UI Components</div>
+    <h2 class="sec-title">Roblox UI Library</h2>
+    <p class="sec-desc">Komponen UI siap pakai untuk game Roblox kamu</p>
+  </div>
+  <div class="uilib-grid">
+    <div class="lib-card reveal">
+      <div class="lib-icon">🔘</div>
+      <h3>Button Components</h3>
+      <p>Koleksi tombol modern dengan efek hover, glow, dan animasi klik yang smooth.</p>
+      <span class="lib-badge">12 Variants</span>
+    </div>
+    <div class="lib-card reveal">
+      <div class="lib-icon">📊</div>
+      <h3>Health Bar</h3>
+      <p>Health bar animasi dengan efek gradient, shake saat kena damage, dan smooth tween.</p>
+      <span class="lib-badge">5 Styles</span>
+    </div>
+    <div class="lib-card reveal">
+      <div class="lib-icon">💬</div>
+      <h3>Dialog System</h3>
+      <p>Sistem dialog NPC dengan typing effect, pilihan jawaban, dan animasi transisi.</p>
+      <span class="lib-badge">3 Layouts</span>
+    </div>
+    <div class="lib-card reveal">
+      <div class="lib-icon">🎒</div>
+      <h3>Inventory UI</h3>
+      <p>Grid inventory dengan drag-drop, tooltip, item rarity colors, dan equip system.</p>
+      <span class="lib-badge">Full System</span>
+    </div>
+    <div class="lib-card reveal">
+      <div class="lib-icon">🔔</div>
+      <h3>Notification System</h3>
+      <p>Toast notifications dengan ikon, warna, dan animasi slide masuk dari sisi layar.</p>
+      <span class="lib-badge">Animated</span>
+    </div>
+    <div class="lib-card reveal">
+      <div class="lib-icon">🗺️</div>
+      <h3>Minimap</h3>
+      <p>Minimap dinamis yang menampilkan posisi pemain, teman, dan titik interest.</p>
+      <span class="lib-badge">Dynamic</span>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="sec-header reveal">
+    <div class="sec-tag">Test Kemampuan</div>
+    <h2 class="sec-title">Lua Quiz 🧠</h2>
+    <p class="sec-desc">Uji pemahamanmu tentang Lua dan Roblox scripting!</p>
+  </div>
+  <div class="quiz-wrap">
+    <div class="quiz-progress reveal"><div class="quiz-progress-bar" id="quiz-progress-bar" style="width:0%"></div></div>
+    <div id="quiz-container"></div>
+    <div id="quiz-nav">
+      <button class="btn-secondary" id="quiz-prev" onclick="quizPrev()" style="display:none">← Prev</button>
+      <button class="btn-primary" id="quiz-next" onclick="quizNext()">Next →</button>
+    </div>
+    <div class="quiz-result" id="quiz-result">
+      <div class="quiz-score" id="quiz-score-text"></div>
+      <p style="color:var(--text-dim);margin:12px 0 24px">Skor kamu!</p>
+      <button class="btn-primary" onclick="resetQuiz()">🔄 Ulangi Quiz</button>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- PLAYGROUND -->
+<section id="playground">
+  <div class="sec-header reveal">
+    <div class="sec-tag">Code Editor</div>
+    <h2 class="sec-title">⚡ Code Playground</h2>
+    <p class="sec-desc">Coba tulis dan jalankan kode Lua langsung di browser (simulasi)</p>
+  </div>
+  <div class="pg-wrap">
+    <div class="pg-panel">
+      <div class="pg-header">
+        <span class="pg-title">EDITOR LUA</span>
+        <div class="pg-actions">
+          <button class="pg-btn" onclick="clearEditor()">🗑 Clear</button>
+          <button class="pg-btn run" onclick="runCode()">▶ Run</button>
+        </div>
+      </div>
+      <div class="pg-templates">
+        <button class="pg-tmpl" onclick="loadTemplate('hello')">Hello World</button>
+        <button class="pg-tmpl" onclick="loadTemplate('loop')">Loop</button>
+        <button class="pg-tmpl" onclick="loadTemplate('function')">Function</button>
+        <button class="pg-tmpl" onclick="loadTemplate('table')">Table</button>
+        <button class="pg-tmpl" onclick="loadTemplate('fib')">Fibonacci</button>
+      </div>
+      <textarea id="editor" spellcheck="false">-- 🦊 Kitsune Lua Playground
+-- Tulis kode Lua kamu di sini!
+
+local nama = "Kitsune"
+local version = 2026
+
+print("Halo dari " .. nama .. "!")
+print("Tahun: " .. version)
+
+-- Loop sederhana
+for i = 1, 5 do
+    print("Iterasi ke-" .. i)
+end</textarea>
+    </div>
+    <div class="pg-panel">
+      <div class="pg-header">
+        <span class="pg-title">OUTPUT</span>
+        <div class="pg-actions">
+          <button class="pg-btn" onclick="clearOutput()">🗑 Clear</button>
+        </div>
+      </div>
+      <div id="output" style="color:var(--green)">-- Output akan muncul di sini...<br>-- Tekan RUN untuk menjalankan kode</div>
+      <div class="pg-note">⚠️ Playground ini mensimulasikan output Lua. Untuk script Roblox penuh, gunakan Roblox Studio.</div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="sec-header reveal">
+    <div class="sec-tag">Owner</div>
+    <h2 class="sec-title">About</h2>
+  </div>
+  <div class="about-wrap">
+    <div class="about-card reveal">
+      <div class="about-avatar">🦊</div>
+      <div class="about-name">Kitsune</div>
+      <div class="about-role">// Roblox Developer & Content Creator</div>
+      <p class="about-desc">Halo! Aku Kitsune, seorang Roblox developer dan content creator yang passionate tentang scripting Lua. Kitsune Lua Academy dibuat untuk membantu developer Indonesia belajar dari dasar hingga advanced. Subscribe ke YouTube-ku untuk tutorial video!</p>
+      <div class="about-socials">
+        <a href="https://youtube.com/@KitsuneeIsMe" target="_blank" class="social-btn yt-btn">▶ YouTube @KitsuneeIsMe</a>
+        <button class="social-btn dc-btn" onclick="showNotif('Discord akan segera hadir! Stay tuned 🎮','🎮')">Discord (Segera)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="sec-header reveal">
+    <div class="sec-tag">Hubungi Kami</div>
+    <h2 class="sec-title">Contact</h2>
+    <p class="sec-desc">Ada pertanyaan? Jangan ragu untuk menghubungi kami!</p>
+  </div>
+  <div class="contact-wrap">
+    <div class="contact-card reveal">
+      <div class="form-group">
+        <label>Nama</label>
+        <input type="text" placeholder="Nama kamu...">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="email@kamu.com">
+      </div>
+      <div class="form-group">
+        <label>Pesan</label>
+        <textarea rows="5" placeholder="Tulis pesanmu di sini..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="sendMessage()">📨 Kirim Pesan</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">🦊 KITSUNE LUA ACADEMY</div>
+      <p class="footer-desc">Platform pembelajaran Lua terlengkap untuk Roblox Developer Indonesia. Belajar, berkreasi, dan jadilah developer terbaik!</p>
+      <div class="footer-social">
+        <a href="https://youtube.com/@KitsuneeIsMe" target="_blank" title="YouTube">▶</a>
+        <a href="#" title="Discord" onclick="showNotif('Discord segera hadir!','🎮');return false">💬</a>
+        <a href="#" title="Twitter">🐦</a>
+        <a href="#" title="TikTok">🎵</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Tutorial</h4>
+      <a href="#tutorials" onclick="showTutorial('lua-intro')">Apa itu Lua</a>
+      <a href="#tutorials" onclick="showTutorial('variabel')">Variabel</a>
+      <a href="#tutorials" onclick="showTutorial('function')">Function</a>
+      <a href="#tutorials" onclick="showTutorial('datastore')">DataStore</a>
+      <a href="#tutorials" onclick="showTutorial('tween')">TweenService</a>
+    </div>
+    <div class="footer-col">
+      <h4>Link</h4>
+      <a href="#quiz">Lua Quiz</a>
+      <a href="#playground">Playground</a>
+      <a href="https://youtube.com/@KitsuneeIsMe" target="_blank">YouTube Channel</a>
+      <a href="#about">About Owner</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 <span>Kitsune Lua Academy</span> — Created By <span>Kitsune</span> ❤️ | YouTube: <a href="https://youtube.com/@KitsuneeIsMe" target="_blank" style="color:var(--purple);text-decoration:none">@KitsuneeIsMe</a></p>
+  </div>
+</footer>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+  setTimeout(()=>{trail.style.left=mx+'px';trail.style.top=my+'px';},80);
+});
+document.addEventListener('mousedown',()=>{cursor.style.transform='translate(-50%,-50%) scale(1.8)';});
+document.addEventListener('mouseup',()=>{cursor.style.transform='translate(-50%,-50%) scale(1)';});
+
+// ===== PARTICLES =====
+const canvas=document.getElementById('particles-canvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+const particles=[];
+for(let i=0;i<90;i++){particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.8+.5,opacity:Math.random()*.5+.1,color:Math.random()>.5?'168,85,247':'56,189,248'});}
+function animParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${p.color},${p.opacity})`;ctx.fill();
+  });
+  // Lines between close particles
+  particles.forEach((a,i)=>particles.slice(i+1).forEach(b=>{
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<120){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(168,85,247,${.12*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke();}
+  }));
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ===== LOADER =====
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hide');
+    showNotif('Selamat datang di Kitsune Lua Academy! 🦊','🦊');
+  },2800);
+});
+
+// ===== NAVBAR SCROLL =====
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
+});
+
+// ===== HAMBURGER =====
+document.getElementById('hamburger').addEventListener('click',()=>{
+  document.getElementById('mobile-menu').classList.toggle('open');
+});
+function closeMobile(){document.getElementById('mobile-menu').classList.remove('open');}
+
+// ===== THEME TOGGLE =====
+let isDark=true;
+document.getElementById('theme-toggle').addEventListener('click',()=>{
+  isDark=!isDark;
+  document.documentElement.setAttribute('data-theme',isDark?'':'light');
+  document.getElementById('theme-toggle').textContent=isDark?'🌙':'☀️';
+  showNotif(isDark?'Dark mode aktif 🌙':'Light mode aktif ☀️','✨');
+});
+
+// ===== MUSIC BUTTON =====
+let musicOn=false;
+const audio=new Audio();
+document.getElementById('music-btn').addEventListener('click',()=>{
+  musicOn=!musicOn;
+  document.getElementById('music-btn').textContent=musicOn?'🎵':'🔇';
+  showNotif(musicOn?'Musik dinyalakan 🎵':'Musik dimatikan 🔇',musicOn?'🎵':'🔇');
+});
+
+// ===== NOTIFICATIONS =====
+function showNotif(msg,icon='✨'){
+  const container=document.getElementById('notif');
+  const el=document.createElement('div');
+  el.className='notif-item';
+  el.innerHTML=`<span class="notif-icon">${icon}</span><span class="notif-text">${msg}</span><button class="notif-close" onclick="this.parentElement.remove()">✕</button>`;
+  container.appendChild(el);
+  setTimeout(()=>{el.classList.add('hide');setTimeout(()=>el.remove(),300);},4000);
+}
+
+// ===== TYPING ANIMATION =====
+const texts=['Belajar Lua dari Nol','Script Roblox Profesional','Buat Game Epik','Kuasai TweenService','Master RemoteEvents','Raih Impianmu sebagai Dev'];
+let tIdx=0,cIdx=0,deleting=false;
+function typeEffect(){
+  const el=document.getElementById('typed');
+  if(!el)return;
+  const current=texts[tIdx];
+  if(!deleting){
+    el.textContent=current.slice(0,++cIdx);
+    if(cIdx===current.length){deleting=true;setTimeout(typeEffect,1800);return;}
+  }else{
+    el.textContent=current.slice(0,--cIdx);
+    if(cIdx===0){deleting=false;tIdx=(tIdx+1)%texts.length;}
+  }
+  setTimeout(typeEffect,deleting?60:100);
+}
+setTimeout(typeEffect,3000);
+
+// ===== COUNTER ANIMATION =====
+function animCounter(id,target,suffix=''){
+  let n=0;const step=target/60;
+  const iv=setInterval(()=>{
+    n=Math.min(n+step,target);
+    document.getElementById(id).textContent=Math.floor(n)+(suffix);
+    if(n>=target)clearInterval(iv);
+  },25);
+}
+setTimeout(()=>{animCounter('counter1',17,'+');animCounter('counter2',50,'+');animCounter('counter3',20,'+');},3200);
+
+// ===== SCROLL REVEAL =====
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// ===== TUTORIALS =====
+function showTutorial(id){
+  document.querySelectorAll('.tutorial-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  const pane=document.getElementById('pane-'+id);
+  if(pane){pane.classList.add('active');pane.querySelector('.reveal')?.classList.add('visible');}
+  document.querySelectorAll('.sidebar-item').forEach(s=>{if(s.getAttribute('onclick')?.includes(id))s.classList.add('active');});
+  document.getElementById('tutorials').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ===== COPY CODE =====
+function copyCode(btn){
+  const code=btn.closest('.code-block').querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    const orig=btn.innerHTML;btn.innerHTML='✅ Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.innerHTML=orig;btn.classList.remove('copied');},2000);
+    showNotif('Code berhasil disalin! 📋','📋');
+  });
+}
+
+// ===== SEARCH =====
+const tutorialMap={
+  'Apa itu Lua':'lua-intro','Variabel':'variabel','Function':'function','Table':'table',
+  'Loop':'loop','If Else':'ifelse','Local Script':'localscript','RemoteEvent':'remoteevent',
+  'TweenService':'tween','GUI Roblox':'gui','Leaderstats':'leaderstats','DataStore':'datastore',
+  'Hitbox Script':'hitbox','ESP Script':'esp','Teleport Script':'teleport',
+  'ProximityPrompt':'proximity','Animation Script':'animation'
+};
+document.getElementById('search-input').addEventListener('input',function(){
+  const q=this.value.toLowerCase().trim();
+  const results=document.getElementById('search-results');
+  if(!q){results.classList.remove('show');return;}
+  const matches=Object.entries(tutorialMap).filter(([k])=>k.toLowerCase().includes(q));
+  if(matches.length){
+    results.innerHTML=matches.map(([name,id])=>`<div class="search-item" onclick="showTutorial('${id}');document.getElementById('search-input').value='';document.getElementById('search-results').classList.remove('show')">${name}</div>`).join('');
+    results.classList.add('show');
+  }else{
+    results.innerHTML='<div class="search-item" style="color:var(--text-dim)">Tidak ditemukan...</div>';
+    results.classList.add('show');
+  }
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))document.getElementById('search-results').classList.remove('show');});
+
+// ===== QUIZ =====
+const quizData=[
+  {q:"Apa output dari kode berikut?",code:`local x = 10\nprint(x + 5)`,opts:["10","15","5","Error"],ans:1},
+  {q:"Keyword apa yang digunakan untuk variabel lokal di Lua?",opts:["var","let","local","dim"],ans:2},
+  {q:"Bagaimana cara mendapatkan karakter LocalPlayer?",code:`local player = game.Players.LocalPlayer\nlocal char = player.???`,opts:["Model","Avatar","Character","Body"],ans:2},
+  {q:"Fungsi apa yang digunakan untuk menunggu di Roblox (cara modern)?",opts:["wait()","sleep()","task.wait()","delay()"],ans:2},
+  {q:"Apa itu RemoteEvent?",opts:["Event untuk animasi","Komunikasi client-server","Tipe variabel Lua","Service Roblox"],ans:1},
+  {q:"Di folder apa LocalScript biasanya ditempatkan?",opts:["ServerScriptService","ReplicatedStorage","StarterPlayerScripts","Workspace"],ans:2},
+  {q:"Bagaimana cara mengakses index pertama table di Lua?",code:`local t = {"a","b","c"}\nprint(t[?])`,opts:["0","1","-1","first"],ans:1},
+  {q:"Apa fungsi TweenService?",opts:["Menyimpan data","Animasi halus property","Kirim data antar script","Deteksi input"],ans:1},
+  {q:"Cara benar menggabungkan string di Lua?",opts:[`"Halo" + nama`,`"Halo" & nama`,`"Halo" .. nama`,`concat("Halo",nama)`],ans:2},
+  {q:"Service apa yang digunakan untuk menyimpan data permanent?",opts:["Players","DataStoreService","ReplicatedStorage","RunService"],ans:1},
+];
+let quizCurrent=0,quizScore=0,quizAnswered=[];
+
+function renderQuiz(){
+  if(quizCurrent>=quizData.length){showQuizResult();return;}
+  const q=quizData[quizCurrent];
+  const container=document.getElementById('quiz-container');
+  const letters=['A','B','C','D'];
+  container.innerHTML=`
+    <div class="quiz-card">
+      <div class="quiz-num">PERTANYAAN ${quizCurrent+1} / ${quizData.length}</div>
+      <div class="quiz-q">${q.q}</div>
+      ${q.code?`<div class="quiz-code">${q.code.replace(/</g,'&lt;')}</div>`:''}
+      <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})" id="opt-${i}"><span class="quiz-opt-letter">${letters[i]}</span>${o}</button>`).join('')}</div>
+    </div>`;
+  document.getElementById('quiz-progress-bar').style.width=((quizCurrent/quizData.length)*100)+'%';
+  document.getElementById('quiz-prev').style.display=quizCurrent>0?'':'none';
+  document.getElementById('quiz-next').textContent=quizCurrent===quizData.length-1?'Selesai ✓':'Next →';
+  if(quizAnswered[quizCurrent]!==undefined)highlightAnswer(quizAnswered[quizCurrent]);
+}
+
+function answerQuiz(idx){
+  if(quizAnswered[quizCurrent]!==undefined)return;
+  quizAnswered[quizCurrent]=idx;
+  highlightAnswer(idx);
+}
+
+function highlightAnswer(idx){
+  const q=quizData[quizCurrent];
+  document.querySelectorAll('.quiz-opt').forEach((btn,i)=>{
+    if(i===q.ans)btn.classList.add('correct');
+    else if(i===idx&&idx!==q.ans)btn.classList.add('wrong');
+  });
+}
+
+function quizNext(){
+  if(quizCurrent<quizData.length){
+    if(quizAnswered[quizCurrent]===quizData[quizCurrent].ans)quizScore++;
+    quizCurrent++;
+    if(quizCurrent>=quizData.length){showQuizResult();}else{renderQuiz();}
+  }
+}
+function quizPrev(){if(quizCurrent>0){quizCurrent--;renderQuiz();}}
+
+function showQuizResult(){
+  document.getElementById('quiz-container').style.display='none';
+  document.getElementById('quiz-nav').style.display='none';
+  const result=document.getElementById('quiz-result');
+  result.style.display='block';
+  const pct=Math.round((quizScore/quizData.length)*100);
+  document.getElementById('quiz-score-text').textContent=quizScore+'/'+quizData.length+' ('+pct+'%)';
+  document.getElementById('quiz-progress-bar').style.width='100%';
+  const msg=pct>=80?'Luar biasa! Kamu Lua Master! 🏆':pct>=60?'Bagus! Terus belajar! 💪':'Jangan menyerah! Ulangi materi! 📚';
+  showNotif(msg,'🎉');
+}
+
+function resetQuiz(){
+  quizCurrent=0;quizScore=0;quizAnswered=[];
+  document.getElementById('quiz-container').style.display='';
+  document.getElementById('quiz-nav').style.display='';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-progress-bar').style.width='0%';
+  renderQuiz();
+}
+renderQuiz();
+
+// ===== PLAYGROUND =====
+const templates={
+  hello:`-- Hello World\nprint("Halo, Dunia! 🦊")\nprint("Selamat datang di Kitsune Lua Academy")`,
+  loop:`-- Loop Contoh\nfor i = 1, 10 do\n    if i % 2 == 0 then\n        print(i .. " (genap)")\n    else\n        print(i .. " (ganjil)")\n    end\nend`,
+  function:`-- Function Contoh\nlocal function sapa(nama, level)\n    return "Halo " .. nama .. "! Level: " .. level\nend\n\nprint(sapa("Kitsune", 50))\nprint(sapa("Developer", 99))`,
+  table:`-- Table Contoh\nlocal heroes = {\n    {name="Warrior", hp=200, atk=50},\n    {name="Mage", hp=120, atk=90},\n    {name="Rogue", hp=150, atk=70},\n}\n\nfor i, hero in ipairs(heroes) do\n    print(i..". "..hero.name.." | HP:"..hero.hp.." ATK:"..hero.atk)\nend`,
+  fib:`-- Fibonacci\nlocal function fib(n)\n    if n <= 1 then return n end\n    return fib(n-1) + fib(n-2)\nend\n\nprint("Deret Fibonacci:")\nfor i = 0, 10 do\n    io.write(fib(i).." ")\nend\nprint("")`
+};
+
+function loadTemplate(name){document.getElementById('editor').value=templates[name]||'';}
+function clearEditor(){document.getElementById('editor').value='';}
+function clearOutput(){document.getElementById('output').innerHTML='<span style="color:var(--text-dim)">-- Output dibersihkan</span>';}
+
+// Simple Lua interpreter simulation
+function runCode(){
+  const code=document.getElementById('editor').value;
+  const out=document.getElementById('output');
+  out.innerHTML='';
+  const lines=[];
+  const printSim=(...args)=>lines.push(args.join('\t'));
+  try{
+    // Transform Lua-like to JS
+    let js=code
+      .replace(/--[^\n]*/g,'//$&'.replace('--',''))  // comments
+      .replace(/^(\s*)--(.*)$/gm,'$1//$2')
+      .replace(/\bprint\s*\(/g,'__print(')
+      .replace(/\blocal\s+/g,'let ')
+      .replace(/\bnil\b/g,'null')
+      .replace(/\band\b/g,'&&')
+      .replace(/\bor\b/g,'||')
+      .replace(/\bnot\b/g,'!')
+      .replace(/\belseif\b/g,'} else if')
+      .replace(/\bthen\b/g,') {')
+      .replace(/\bdo\b/g,'{')
+      .replace(/\bend\b/g,'}')
+      .replace(/\brepeat\b/g,'do {')
+      .replace(/\buntil\b/g,'} while(!(')
+      .replace(/\bfor\s+(\w+)\s*=\s*(.+),\s*(.+)(?:,\s*(.+))?\s*\{/g,(m,v,s,e,st)=>`for(let ${v}=${s};${v}<=${e};${v}+=${st||1}){`)
+      .replace(/\bipairs\s*\(([^)]+)\)/g,'Object.entries($1)')
+      .replace(/\.\./g,'+')
+      .replace(/\bmath\.floor\b/g,'Math.floor')
+      .replace(/\bmath\.random\b/g,'Math.random')
+      .replace(/\bstring\.len\b/g,'(s=>s.length)')
+      .replace(/\btable\.insert\s*\(([^,]+),([^)]+)\)/g,'$1.push($2)')
+      .replace(/io\.write\s*\(([^)]+)\)/g,'__iowrite($1)');
+    let ioBuffer='';
+    const __print=(...a)=>lines.push('<span style="color:var(--green)">'+a.map(x=>String(x===null?'nil':x===true?'true':x===false?'false':x)).join('  ')+'</span>');
+    const __iowrite=(s)=>{ioBuffer+=String(s);};
+    // Flush ioBuffer
+    const fn=new Function('__print','__iowrite','Math',js+';if(ioBuffer!==undefined&&ioBuffer!=""){__print(ioBuffer);}');
+    try{fn(__print,__iowrite,Math);}catch(e){lines.push('<span style="color:var(--pink)">⚠️ Runtime: '+e.message+'</span>');}
+    if(ioBuffer)lines.push('<span style="color:var(--green)">'+ioBuffer+'</span>');
+  }catch(e){lines.push('<span style="color:var(--pink)">⚠️ Parse Error: '+e.message+'</span>');}
+  if(lines.length===0)lines.push('<span style="color:var(--text-dim)">-- Tidak ada output</span>');
+  out.innerHTML=lines.join('<br>');
+  showNotif('Kode dijalankan! ⚡','⚡');
+}
+
+// ===== CONTACT =====
+function sendMessage(){
+  showNotif('Pesan terkirim! Terima kasih 💌','💌');
+  document.querySelectorAll('.contact-card input,.contact-card textarea').forEach(el=>el.value='');
+}
+
+// Tab key in editor
+document.getElementById('editor').addEventListener('keydown',function(e){
+  if(e.key==='Tab'){e.preventDefault();const s=this.selectionStart,end=this.selectionEnd;this.value=this.value.slice(0,s)+'  '+this.value.slice(end);this.selectionStart=this.selectionEnd=s+2;}
+});
+</script>
+</body>
+</html>
